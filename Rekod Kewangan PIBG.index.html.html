@@ -1,0 +1,409 @@
+<!doctype html>
+<html lang="ms">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sistem Kewangan PIBG</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f3ee;color:#172b2b;font:15px system-ui,sans-serif}h1,h2,p{margin:0}button,input,select{font:inherit}button{cursor:pointer}button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #c88528;outline-offset:2px}[hidden]{display:none!important}
+.layout{display:grid;grid-template-columns:210px minmax(0,1fr);min-height:100vh}aside{background:#173839;color:#fff;padding:28px 15px}.brand{display:flex;gap:11px;align-items:center;padding:0 8px 27px;font-weight:750}.mark{display:grid;place-items:center;background:#edc781;color:#173839;border-radius:10px;width:36px;height:36px;font-size:19px}nav{display:grid;gap:7px}nav button{border:0;background:transparent;color:#e2eeee;padding:11px;text-align:left;border-radius:9px;font-weight:650}nav button[aria-current=page]{background:#d5e9de;color:#173839}
+main{width:100%;max-width:1550px;padding:28px clamp(14px,3vw,42px);margin:auto auto 0;align-self:start;margin-top:0}.page-head{display:flex;justify-content:space-between;gap:15px;align-items:center;flex-wrap:wrap;margin-bottom:22px}.eyebrow{color:#526b61;font-weight:700;font-size:.83rem}h1{font-size:clamp(1.75rem,4vw,2.55rem);letter-spacing:-.04em}h2{font-size:1.04rem}label{font-weight:650}input,select{min-width:0;border:1px solid #9baca4;background:white;border-radius:8px;padding:8px;color:inherit}
+.stats,.charts,.splits{display:grid;gap:14px;margin-bottom:14px}.stats{grid-template-columns:repeat(4,minmax(0,1fr))}.stat,.panel{border-radius:14px;padding:17px}.stat{display:grid;gap:8px;background:#e0eee3}.stat:nth-child(2){background:#f5e4df}.stat:nth-child(3){background:#e0ebef}.stat:nth-child(4){background:#f8edcf}.stat span{font-weight:650;font-size:.87rem}.stat strong{font-size:clamp(1.05rem,2vw,1.55rem);overflow-wrap:anywhere;font-variant-numeric:tabular-nums}.panel{background:#fff;border:1px solid #e0e4db;min-width:0}.charts{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr)}.splits{grid-template-columns:repeat(2,minmax(0,1fr))}.legend{display:flex;gap:15px;flex-wrap:wrap;color:#40544b;font-size:.82rem;margin-top:9px}.dot{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px}.plot{display:block;width:100%;height:230px;margin-top:9px}.ring-wrap{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:12px;margin-top:10px}.ring{width:122px;height:122px;border-radius:50%;display:grid;place-items:center;background:#e7ece8}.ring::after{content:'';background:white;width:77px;height:77px;border-radius:50%}.breakdown{flex:1 1 170px;padding:0;margin:0;list-style:none;font-size:.82rem}.breakdown li{margin:8px 0}.breakdown strong{display:block;padding-left:16px}.muted{color:#546860}
+.scroll{overflow:auto;margin-top:10px}table{border-collapse:collapse;text-align:left;width:100%;font-size:.9rem}th,td{padding:9px;border-bottom:1px solid #e6eae5}th{background:#edf3ee}td:last-child,th:last-child{text-align:right}.data-table{min-width:690px}td.amount{text-align:right;white-space:nowrap}tfoot{font-weight:750}
+.form-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:12px;margin:12px 0}.form-grid label,.sibling-row label{display:grid;gap:4px}.siblings{margin:16px 0;padding:12px;border:1px solid #dce6de;border-radius:10px;min-width:0}.siblings legend{font-weight:700;padding:0 5px}.sibling-row{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:10px;margin:9px 0}.button{background:#215e48;color:white;border:0;border-radius:8px;padding:8px 12px;font-weight:650}.secondary{background:#e7f0ea;color:#164e3b}.toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}.form-panel{margin-bottom:14px}#status{margin-top:10px;color:#255b44}.summary{margin-top:9px}
+@media(max-width:1000px){.layout{grid-template-columns:165px minmax(0,1fr)}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:710px){.layout{display:block}aside{padding:12px}.brand{padding:0 4px 10px}nav{display:flex;overflow:auto}nav button{white-space:nowrap}.charts,.splits{grid-template-columns:1fr}}
+@media print{aside,.toolbar,.form-panel,.action,.session,#status{display:none!important}.layout{display:block}main{padding:0}.panel{break-inside:avoid}.scroll{overflow:visible}.data-table{min-width:0}}
+</style>
+<div class="layout">
+<aside>
+<div class="brand"><span class="mark" aria-hidden="true">▦</span> Kewangan PIBG</div>
+<nav aria-label="Menu utama">
+<button data-page="dashboard" aria-current="page">Dashboard</button>
+<button data-page="terimaan">Terimaan</button>
+<button data-page="perbelanjaan">Perbelanjaan</button>
+<button data-page="laporan">Penyata kewangan</button>
+</nav>
+</aside>
+<main>
+<header class="page-head">
+<div><p class="eyebrow">Persatuan Ibu Bapa dan Guru</p><h1 id="page-title">Dashboard</h1></div>
+<label class="session">Sesi <select id="year" aria-label="Sesi kewangan"></select></label>
+</header>
+<section id="dashboard">
+<div class="stats" aria-label="Ringkasan kewangan">
+<div class="stat"><span>Jumlah terimaan</span><strong id="received"></strong></div>
+<div class="stat"><span>Jumlah perbelanjaan</span><strong id="spent"></strong></div>
+<div class="stat"><span>Baki bersih sesi</span><strong id="balance"></strong></div>
+<div class="stat"><span>Perbelanjaan / terimaan</span><strong id="ratio"></strong></div>
+</div>
+<div class="charts">
+<section class="panel"><h2>Aliran tunai bulanan</h2><div class="legend"><span><i class="dot" style="background:#247352"></i>Terimaan</span><span><i class="dot" style="background:#b24e42"></i>Perbelanjaan</span></div><canvas class="plot" id="plot" role="img"></canvas></section>
+<section class="panel"><h2>Pecahan perbelanjaan</h2><div class="ring-wrap"><div class="ring" id="ring" aria-hidden="true"></div><ul class="breakdown" id="breakdown"></ul></div></section>
+</div>
+<div class="splits">
+<section class="panel"><h2>Terimaan mengikut sumber</h2><div class="scroll" id="sources"></div></section>
+<section class="panel"><h2>Perbelanjaan mengikut kategori</h2><div class="scroll" id="categories"></div></section>
+</div>
+</section>
+<section id="transactions" hidden>
+<section class="panel form-panel">
+<h2 id="form-title"></h2>
+<form id="payment">
+<div class="form-grid">
+<label id="student-label">Nama pelajar<input name="nama" maxlength="150"></label>
+<label id="class-label">Kelas<input name="kelas" maxlength="30"></label>
+<label id="detail-label"><span id="detail-caption"></span><input name="butiran" maxlength="150"></label>
+<label><span id="ref-caption"></span><input name="resit" maxlength="50"></label>
+<label>Tarikh<input name="tarikh" type="date" required></label>
+<label id="category-label"><span id="category-caption"></span><select name="kategori" required></select></label>
+<label>Jumlah (RM)<input name="jumlah" type="number" min="0.01" max="9999999.99" step="0.01" required></label>
+</div>
+<fieldset id="siblings" class="siblings"><legend>Adik-beradik (pilihan)</legend>
+<div class="sibling-row"><label>Nama adik-beradik 1<input name="adikNama1" maxlength="150"></label><label>Kelas adik-beradik 1<input name="adikKelas1" maxlength="30"></label></div>
+<div class="sibling-row"><label>Nama adik-beradik 2<input name="adikNama2" maxlength="150"></label><label>Kelas adik-beradik 2<input name="adikKelas2" maxlength="30"></label></div>
+<div class="sibling-row"><label>Nama adik-beradik 3<input name="adikNama3" maxlength="150"></label><label>Kelas adik-beradik 3<input name="adikKelas3" maxlength="30"></label></div>
+<div class="sibling-row"><label>Nama adik-beradik 4<input name="adikNama4" maxlength="150"></label><label>Kelas adik-beradik 4<input name="adikKelas4" maxlength="30"></label></div>
+</fieldset>
+<div class="toolbar"><button class="button">Simpan rekod</button><button type="button" class="button secondary" id="cancel" hidden>Batal suntingan</button></div>
+</form>
+<p id="status" role="status"></p>
+</section>
+<section class="panel"><h2 id="list-title"></h2><div class="scroll" id="transaction-table"></div></section>
+</section>
+<section id="laporan" hidden>
+<div class="panel">
+<h2 id="report-title">Penyata kewangan</h2>
+<p class="muted summary" id="report-summary"></p>
+<div class="toolbar"><button class="button secondary" id="print" type="button">Cetak penyata</button></div>
+<div class="scroll" id="report-table"></div>
+</div>
+</section>
+</main>
+</div>
+<script>
+const $ = id => document.getElementById(id);
+const incomeSources = ['Yuran PIBG','Sumbangan / derma','Kutipan program','Geran / penajaan','Lain-lain'];
+const expenses = ['Program dan aktiviti','Sokongan PdP','Kemudahan dan infrastruktur','Pentadbiran PIBG','Kebajikan murid','Lain-lain'];
+const colors = ['#27755b','#457ca1','#ce9137','#8463a8','#bb665a','#718589'];
+const pages = {dashboard:'Dashboard',terimaan:'Terimaan',perbelanjaan:'Perbelanjaan',laporan:'Penyata kewangan'};
+const formatter = new Intl.NumberFormat('ms-MY',{style:'currency',currency:'MYR'});
+const money = sen => formatter.format(sen / 100);
+const months = ['Jan','Feb','Mac','Apr','Mei','Jun','Jul','Ogo','Sep','Okt','Nov','Dis'];
+const currentYear = new Intl.DateTimeFormat('en',{year:'numeric',timeZone:'Asia/Kuala_Lumpur'}).format(new Date());
+const keys = {terimaan:'rekod-kewangan-pibg-v1',perbelanjaan:'rekod-kewangan-pibg-perbelanjaan-v1'};
+const form = $('payment');
+const fields = form.elements;
+const siblingFields = [1,2,3,4].map(number => ({
+  name: fields.namedItem('adikNama' + number),
+  className: fields.namedItem('adikKelas' + number)
+}));
+const formatSiblings = row => (row.adikBeradik ?? [])
+  .map(sibling => sibling.kelas ? sibling.nama + ' (' + sibling.kelas + ')' : sibling.nama)
+  .join('; ');
+const records = {};
+const blocked = new Set();
+let page = 'dashboard';
+let editing = null;
+let session = currentYear;
+
+for (const type of Object.keys(keys)) {
+  try {
+    const stored = JSON.parse(localStorage.getItem(keys[type]) ?? '[]');
+    if (!Array.isArray(stored)) throw new Error();
+    records[type] = stored;
+  } catch {
+    records[type] = [];
+    blocked.add(type);
+  }
+}
+function populateYears() {
+  const years = new Set([session,currentYear,String(Number(currentYear)-1),String(Number(currentYear)+1)]);
+  Object.values(records).flat().forEach(row => years.add(row.tarikh.slice(0,4)));
+  $('year').replaceChildren(...[...years].sort().reverse().map(year => new Option(year,year)));
+  $('year').value = session;
+}
+function sessionRows(type) {
+  return records[type].map((row,index) => ({...row,index,type}))
+    .filter(row => row.tarikh.startsWith(session + '-'));
+}
+const sum = rows => rows.reduce((total,row) => total + row.sen,0);
+const category = row => row.kategori ?? incomeSources[0];
+const displayDate = date => date.split('-').reverse().join('/');
+function group(rows) {
+  const totals = new Map();
+  for (const row of rows) totals.set(category(row),(totals.get(category(row)) ?? 0) + row.sen);
+  return [...totals.entries()].sort((a,b) => b[1] - a[1]);
+}
+function table(container, headings, entries, totalRow, tableClass = '') {
+  const element = document.createElement('table');
+  element.className = tableClass;
+  const header = element.createTHead().insertRow();
+  headings.forEach(heading => {
+    const th = document.createElement('th');
+    th.scope = 'col';
+    th.textContent = heading;
+    if (heading === 'Tindakan') th.className = 'action';
+    header.append(th);
+  });
+  const body = element.createTBody();
+  for (const values of entries) {
+    const row = body.insertRow();
+    values.forEach(value => {
+      const cell = row.insertCell();
+      if (value instanceof HTMLElement) {
+        cell.className = 'action';
+        cell.append(value);
+      } else {
+        cell.textContent = value || '—';
+      }
+    });
+  }
+  if (!entries.length) {
+    const cell = body.insertRow().insertCell();
+    cell.colSpan = headings.length;
+    cell.textContent = 'Tiada rekod bagi sesi ini.';
+  }
+  if (totalRow) {
+    const row = element.createTFoot().insertRow();
+    row.insertCell().textContent = totalRow[0];
+    row.insertCell().textContent = totalRow[1];
+  }
+  container.replaceChildren(element);
+}
+function drawChart(receipts,outgoings) {
+  const canvas = $('plot');
+  const width = canvas.clientWidth;
+  const height = canvas.clientHeight;
+  if (!width || !height) return;
+  const scale = window.devicePixelRatio || 1;
+  canvas.width = Math.round(width * scale);
+  canvas.height = Math.round(height * scale);
+  const ctx = canvas.getContext('2d');
+  ctx.scale(scale,scale);
+  const monthly = rows => months.map((_,i) =>
+    sum(rows.filter(row => Number(row.tarikh.slice(5,7)) === i + 1)) / 100);
+  const incoming = monthly(receipts);
+  const outgoing = monthly(outgoings);
+  const peak = Math.max(...incoming,...outgoing,4);
+  const magnitude = 10 ** Math.floor(Math.log10(peak / 4));
+  const tick = Math.ceil(peak / 4 / magnitude) * magnitude;
+  const left = 55, top = 12, bottom = height - 28, right = width - 16;
+  const x = index => left + (right - left) * index / 11;
+  const y = value => bottom - (bottom - top) * value / (tick * 4);
+  ctx.font = '11px system-ui';
+  ctx.fillStyle = '#465b51';
+  const numbers = new Intl.NumberFormat('ms-MY',{notation:'compact'});
+  for (let i = 0; i <= 4; i++) {
+    const line = y(i*tick);
+    ctx.textAlign = 'right';
+    ctx.fillText(numbers.format(i*tick),left-7,line+4);
+    ctx.beginPath();
+    ctx.strokeStyle = '#dce6de';
+    ctx.moveTo(left,line);
+    ctx.lineTo(right,line);
+    ctx.stroke();
+  }
+  ctx.textAlign = 'center';
+  months.forEach((month,index) => {
+    if (width >= 390 || index % 2 === 0) ctx.fillText(month,x(index),height-8);
+  });
+  for (const [values,color] of [[incoming,'#247352'],[outgoing,'#b24e42']]) {
+    ctx.beginPath();
+    ctx.moveTo(x(0),y(values[0]));
+    values.slice(1).forEach((value,index) => ctx.lineTo(x(index+1),y(value)));
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 2;
+    ctx.stroke();
+    values.forEach((value,index) => {
+      ctx.beginPath();
+      ctx.arc(x(index),y(value),2.2,0,Math.PI*2);
+      ctx.fillStyle = color;
+      ctx.fill();
+    });
+  }
+  canvas.setAttribute('aria-label','Aliran tunai bulanan dalam ringgit. ' +
+    months.map((month,index) => month + ', terimaan ' + money(incoming[index]*100) +
+      ', perbelanjaan ' + money(outgoing[index]*100)).join('. '));
+}
+function renderDashboard() {
+  const receipts = sessionRows('terimaan');
+  const outgoings = sessionRows('perbelanjaan');
+  const received = sum(receipts);
+  const spent = sum(outgoings);
+  $('received').textContent = money(received);
+  $('spent').textContent = money(spent);
+  $('balance').textContent = money(received-spent);
+  $('ratio').textContent = received ? (spent/received*100).toFixed(1)+'%' : '—';
+  const groups = group(outgoings);
+  const legend = $('breakdown');
+  legend.replaceChildren();
+  let start = 0;
+  const stops = groups.map(([label,amount],index) => {
+    const color = colors[index % colors.length];
+    const end = start + amount/spent*100;
+    const stop = color + ' ' + start + '% ' + end + '%';
+    start = end;
+    const item = document.createElement('li');
+    const dot = document.createElement('i');
+    dot.className = 'dot';
+    dot.style.background = color;
+    const figure = document.createElement('strong');
+    figure.textContent = money(amount) + ' · ' + (amount/spent*100).toFixed(1) + '%';
+    item.append(dot,label,figure);
+    legend.append(item);
+    return stop;
+  });
+  if (!groups.length) {
+    const item = document.createElement('li');
+    item.textContent = 'Belum ada perbelanjaan.';
+    legend.append(item);
+  }
+  $('ring').style.background = stops.length ? 'conic-gradient('+stops.join(',')+')' : '';
+  table($('sources'),['Sumber','Jumlah (RM)'],group(receipts).map(([name,value]) => [name,money(value)]),['Jumlah',money(received)]);
+  table($('categories'),['Kategori','Jumlah (RM)'],groups.map(([name,value]) => [name,money(value)]),['Jumlah',money(spent)]);
+  drawChart(receipts,outgoings);
+}
+function resetForm() {
+  form.reset();
+  editing = null;
+  fields.nama.setCustomValidity('');
+  const income = page === 'terimaan';
+  $('form-title').textContent = income ? 'Tambah terimaan' : 'Tambah perbelanjaan';
+  $('student-label').hidden = $('class-label').hidden = !income;
+  $('siblings').hidden = $('siblings').disabled = !income;
+  $('detail-caption').textContent = income ? 'Pembayar / penderma' : 'Butiran perbelanjaan';
+  fields.butiran.required = !income;
+  $('ref-caption').textContent = income ? 'No. resit' : 'No. baucar / resit';
+  $('category-caption').textContent = income ? 'Sumber terimaan' : 'Kategori perbelanjaan';
+  fields.kategori.replaceChildren(...(income ? incomeSources : expenses).map(label => new Option(label,label)));
+  syncStudentRequirement();
+  $('cancel').hidden = true;
+  form.querySelector('button').disabled = blocked.has(page);
+  $('status').textContent = blocked.has(page) ? 'Rekod tersimpan tidak dapat dibaca dalam pelayar ini.' : '';
+}
+function syncStudentRequirement() {
+  fields.nama.required = page === 'terimaan' && fields.kategori.value === incomeSources[0];
+  fields.nama.setCustomValidity('');
+}
+function edit(row) {
+  editing = row.index;
+  for (const name of ['nama','kelas','butiran','resit','tarikh']) fields[name].value = row[name] ?? '';
+  siblingFields.forEach(({name,className},index) => {
+    name.value = row.adikBeradik?.[index]?.nama ?? '';
+    className.value = row.adikBeradik?.[index]?.kelas ?? '';
+  });
+  fields.kategori.value = category(row);
+  fields.jumlah.value = (row.sen / 100).toFixed(2);
+  syncStudentRequirement();
+  $('form-title').textContent = 'Edit rekod';
+  $('cancel').hidden = false;
+  $('status').textContent = '';
+  (page === 'terimaan' ? fields.nama : fields.butiran).focus();
+}
+function renderTransactions() {
+  const income = page === 'terimaan';
+  $('list-title').textContent = income ? 'Senarai terimaan' : 'Senarai perbelanjaan';
+  const headings = income ? ['Tarikh','Nama pelajar','Kelas','Adik-beradik (kelas)','Pembayar / penderma','No. resit','Sumber','Jumlah','Tindakan'] :
+    ['Tarikh','Butiran','No. baucar / resit','Kategori','Jumlah','Tindakan'];
+  const rows = sessionRows(page).sort((a,b) => b.tarikh.localeCompare(a.tarikh));
+  table($('transaction-table'),headings,rows.map(row => {
+    const button = document.createElement('button');
+    button.className = 'button secondary';
+    button.textContent = 'Edit';
+    button.addEventListener('click',() => edit(row));
+    const prefix = income ? [displayDate(row.tarikh),row.nama,row.kelas,formatSiblings(row),row.butiran] : [displayDate(row.tarikh),row.butiran];
+    return [...prefix,row.resit,category(row),money(row.sen),button];
+  }),null,'data-table');
+}
+function renderReport() {
+  const receipts = sessionRows('terimaan');
+  const outgoings = sessionRows('perbelanjaan');
+  $('report-title').textContent = 'Penyata kewangan sesi ' + session;
+  $('report-summary').textContent = 'Terimaan ' + money(sum(receipts)) + ' · Perbelanjaan ' + money(sum(outgoings)) +
+    ' · Baki bersih ' + money(sum(receipts)-sum(outgoings));
+  const rows = [...receipts,...outgoings].sort((a,b) => a.tarikh.localeCompare(b.tarikh));
+  table($('report-table'),['Tarikh','Kategori','Nama pelajar / butiran / adik-beradik','Resit / baucar','Terimaan','Perbelanjaan'],
+    rows.map(row => [displayDate(row.tarikh),category(row),[row.nama,row.butiran,formatSiblings(row)].filter(Boolean).join(' / '),row.resit,
+      row.type === 'terimaan' ? money(row.sen) : '',row.type === 'perbelanjaan' ? money(row.sen) : '']),null,'data-table');
+}
+function render() {
+  if (page === 'dashboard') renderDashboard();
+  else if (page === 'laporan') renderReport();
+  else renderTransactions();
+}
+document.querySelectorAll('nav button').forEach(button => button.addEventListener('click',() => {
+  page = button.dataset.page;
+  document.querySelectorAll('nav button').forEach(item => item.removeAttribute('aria-current'));
+  button.setAttribute('aria-current','page');
+  $('page-title').textContent = pages[page];
+  $('dashboard').hidden = page !== 'dashboard';
+  $('laporan').hidden = page !== 'laporan';
+  $('transactions').hidden = page === 'dashboard' || page === 'laporan';
+  if (!$('transactions').hidden) resetForm();
+  render();
+}));
+$('year').addEventListener('change',event => {
+  session = event.target.value;
+  if (!$('transactions').hidden) resetForm();
+  render();
+});
+$('cancel').addEventListener('click',resetForm);
+fields.kategori.addEventListener('change',syncStudentRequirement);
+fields.nama.addEventListener('input',() => fields.nama.setCustomValidity(''));
+form.addEventListener('submit',event => {
+  event.preventDefault();
+  if (blocked.has(page)) return;
+  const row = Object.fromEntries([...new FormData(form)].map(([key,value]) => [key,value.trim()]));
+  if (fields.nama.required && !row.nama) {
+    fields.nama.setCustomValidity('Sila masukkan nama pelajar.');
+    fields.nama.reportValidity();
+    return;
+  }
+  if (page === 'perbelanjaan') {
+    if (!row.butiran) {
+      $('status').textContent = 'Sila masukkan butiran perbelanjaan.';
+      fields.butiran.focus();
+      return;
+    }
+    row.nama = row.kelas = '';
+  }
+  if (page === 'terimaan') {
+    row.adikBeradik = [];
+    for (const {name,className} of siblingFields) {
+      const nama = row[name.name];
+      const kelas = row[className.name];
+      if (Boolean(nama) !== Boolean(kelas)) {
+        $('status').textContent = 'Sila isi nama dan kelas bagi setiap adik-beradik yang disenaraikan.';
+        (nama ? className : name).focus();
+        return;
+      }
+      if (nama) row.adikBeradik.push({nama,kelas});
+      delete row[name.name];
+      delete row[className.name];
+    }
+  }
+  row.sen = Math.round(Number(row.jumlah)*100);
+  delete row.jumlah;
+  const next = records[page].slice();
+  next[editing ?? next.length] = row;
+  try {
+    localStorage.setItem(keys[page],JSON.stringify(next));
+  } catch {
+    $('status').textContent = 'Rekod gagal disimpan. Semak tetapan storan pelayar.';
+    return;
+  }
+  records[page] = next;
+  session = row.tarikh.slice(0,4);
+  populateYears();
+  resetForm();
+  render();
+  $('status').textContent = 'Rekod disimpan untuk sesi ' + session + '.';
+});
+$('print').addEventListener('click',() => window.print());
+window.addEventListener('resize',() => {
+  if (page === 'dashboard') drawChart(sessionRows('terimaan'),sessionRows('perbelanjaan'));
+});
+populateYears();
+render();
+</script>
+</html>
